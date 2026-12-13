@@ -2,6 +2,7 @@
 # Kachelofen Extend: Abkühlungsanalyse & Backup-Sensoren
 # Stand: 2026-11-05
 # Fix 2026-12-13: last_updated ist ein State-Objekt-Property, kein Entitaets-Attribut.
+# Fix 2026-12-13 (Nachtrag): ueberfluessige schliessende Klammer aus der alten state_attr-Version entfernt (TemplateSyntaxError).
 #   state_attr(..., 'last_updated') lieferte immer None (Spook-Fehler);
 #   die Backup-Umschaltlogik pruefte damit nie die echte Aktualitaet.
 # =====================================================================
@@ -127,7 +128,7 @@ template:
           {% set backup_state = states(backup) %}
           {% set main_ok = main_state not in ['unavailable', 'unknown', 'none']
                           and states.sensor.greenhouse_temperatur.last_updated is not none
-                          and (now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() < stale_min * 60) %}
+                          and (now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() < stale_min * 60 %}
           {% set backup_ok = backup_state not in ['unavailable', 'unknown', 'none'] %}
           {% if main_ok %}
             {{ states(main) | float(20) | round(1) }}
@@ -147,7 +148,7 @@ template:
             {% set main_state = states(main) %}
             {% set main_ok = main_state not in ['unavailable', 'unknown', 'none']
                             and states.sensor.greenhouse_temperatur.last_updated is not none
-                            and (now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() < stale_min * 60) %}
+                            and (now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() < stale_min * 60 %}
             {% set backup_ok = states(backup) not in ['unavailable', 'unknown', 'none'] %}
             {% if main_ok %}sensor.greenhouse_temperatur
             {% elif backup_ok %}sensor.wohnzimmer_wohnzimmer_temperature
