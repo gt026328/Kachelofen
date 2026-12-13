@@ -1,6 +1,9 @@
 # =====================================================================
 # Kachelofen Extend: Abkühlungsanalyse & Backup-Sensoren
 # Stand: 2026-11-05
+# Fix 2026-12-13: last_updated ist ein State-Objekt-Property, kein Entitaets-Attribut.
+#   state_attr(..., 'last_updated') lieferte immer None (Spook-Fehler);
+#   die Backup-Umschaltlogik pruefte damit nie die echte Aktualitaet.
 # =====================================================================
 
 # =====================================================================
@@ -123,8 +126,8 @@ template:
           {% set main_state = states(main) %}
           {% set backup_state = states(backup) %}
           {% set main_ok = main_state not in ['unavailable', 'unknown', 'none']
-                          and (state_attr(main, 'last_updated') is not none
-                          and (now() - state_attr(main, 'last_updated')).total_seconds() < stale_min * 60) %}
+                          and states.sensor.greenhouse_temperatur.last_updated is not none
+                          and (now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() < stale_min * 60) %}
           {% set backup_ok = backup_state not in ['unavailable', 'unknown', 'none'] %}
           {% if main_ok %}
             {{ states(main) | float(20) | round(1) }}
@@ -143,8 +146,8 @@ template:
             {% set stale_min = 5 %}
             {% set main_state = states(main) %}
             {% set main_ok = main_state not in ['unavailable', 'unknown', 'none']
-                            and (state_attr(main, 'last_updated') is not none
-                            and (now() - state_attr(main, 'last_updated')).total_seconds() < stale_min * 60) %}
+                            and states.sensor.greenhouse_temperatur.last_updated is not none
+                            and (now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() < stale_min * 60) %}
             {% set backup_ok = states(backup) not in ['unavailable', 'unknown', 'none'] %}
             {% if main_ok %}sensor.greenhouse_temperatur
             {% elif backup_ok %}sensor.wohnzimmer_wohnzimmer_temperature
@@ -153,10 +156,10 @@ template:
             {% set main = 'sensor.greenhouse_temperatur' %}
             {% if states(main) in ['unavailable', 'unknown', 'none'] %}
               unavailable
-            {% elif state_attr(main, 'last_updated') is none %}
+            {% elif states.sensor.greenhouse_temperatur.last_updated is none %}
               veraltet (kein last_updated)
-            {% elif (now() - state_attr(main, 'last_updated')).total_seconds() > 5 * 60 %}
-              veraltet ({{ ((now() - state_attr(main, 'last_updated')).total_seconds() / 60) | round(0) }} Min.)
+            {% elif (now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() > 5 * 60 %}
+              veraltet ({{ ((now() - states.sensor.greenhouse_temperatur.last_updated).total_seconds() / 60) | round(0) }} Min.)
             {% else %}
               aktiv
             {% endif %}
