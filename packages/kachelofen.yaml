@@ -224,6 +224,21 @@ template:
         unique_id: kachelofen_holzart_letzte
         state: "{{ states('input_select.kamin_holzart') }}"
 
+      - name: "Kachelofen Abbranddauer letzter Abbrand (h)"
+        unique_id: kachelofen_abbranddauer_letzter_abbrand_h
+        unit_of_measurement: "h"
+        state_class: measurement
+        icon: mdi:timer
+        state: >-
+          {% set start = state_attr('input_datetime.kachelofen_abbrand_start_zeit', 'timestamp') | float(0) %}
+          {% if start > 0 and trigger.to_state is defined %}
+            {{ ((trigger.to_state.last_changed.timestamp() - start) / 3600) | round(2) }}
+          {% else %}
+            {{ (states('sensor.kachelofen_zahler_letzte_abbranddauer') | float(0) / 60) | round(2) }}
+          {% endif %}
+        attributes:
+          quelle: "HA-Zeitstempel (mitternachtsfest, in Stunden), Fallback ESP-Zaehler (min/60)"
+
   # =====================================================================
   # 0b. WIRKUNGSGRAD-TREND: Korrelation Dauer <-> Maximaltemperatur (7d)
   # =====================================================================
@@ -428,20 +443,6 @@ template:
         state_class: measurement
         state: "{{ now().hour }}"
 
-      - name: "Kachelofen Abbranddauer letzter Abbrand (h)"
-        unique_id: kachelofen_abbranddauer_letzter_abbrand_h
-        unit_of_measurement: "h"
-        state_class: measurement
-        icon: mdi:timer
-        state: >-
-          {% set start = state_attr('input_datetime.kachelofen_abbrand_start_zeit', 'timestamp') | float(0) %}
-          {% if start > 0 and trigger.to_state is defined %}
-            {{ ((trigger.to_state.last_changed.timestamp() - start) / 3600) | round(2) }}
-          {% else %}
-            {{ (states('sensor.kachelofen_zahler_letzte_abbranddauer') | float(0) / 60) | round(2) }}
-          {% endif %}
-        attributes:
-          quelle: "HA-Zeitstempel (mitternachtsfest, in Stunden), Fallback ESP-Zaehler (min/60)"
 
   # =====================================================================
   # 5. ENERGIE PRO ABBRAND (Trigger korrigiert!)
