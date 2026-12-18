@@ -82,6 +82,20 @@ automation:
         data:
           datetime: "{{ now().isoformat() }}"
 
+  # 2b. Abbrand-Start-Zeit bei Anzuenden speichern (Grundlage fuer Abbranddauer)
+  - alias: "Abbrand-Start-Zeit speichern"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        from: "off"
+        to: "on"
+    action:
+      - service: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.kachelofen_abbrand_start_zeit
+        data:
+          datetime: "{{ now().isoformat() }}"
+
   # 3. Speicherenergie um 7:00 Uhr speichern
   - alias: "Speicherenergie um 7 Uhr speichern"
     trigger:
