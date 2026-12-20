@@ -89,6 +89,15 @@ automation:
         entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
         from: "off"
         to: "on"
+    conditions:
+      # Flap-Schutz: Start nur ueberschreiben, wenn der Ofen vorher
+      # LAENGER ALS 1 STUNDE aus war (echtes neues Anzuenden).
+      # Kurzes off->on durch ESP-Reconnect/-Neustart/-Logik-Glitch
+      # (z. B. 23:31-Flap am 19.12.) ueberschreibt den echten Start nicht.
+      - condition: template
+        value_template: >-
+          {{ trigger.to_state is defined and trigger.from_state is defined
+             and (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() > 3600 }}
     action:
       - service: input_datetime.set_datetime
         target:
