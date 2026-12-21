@@ -39,9 +39,14 @@ automation:
             {% set menge = states('input_number.kamin_holzmenge') | float(0) %}
             {% set art = states('input_select.kamin_holzart') | default('Buche', true) %}
             {% set hw = {'Buche': 4.0, 'Eiche': 4.0, 'Esche': 4.0, 'Birke': 4.1, 'Fichte': 4.3, 'Kiefer': 4.3}.get(art, 4.0) %}
+            {% set start_ts = state_attr('input_datetime.kachelofen_abbrand_start_zeit', 'timestamp') | float(0) %}
+            {% set flame_ts = states('sensor.kachelofen_ofentemp_flammenende') | float(0) %}
             {{ (menge * hw) | round(1) }} kWh ({{ menge }} kg {{ art }})
+            - Start {{ start_ts | timestamp_custom('%d.%m. %H:%M') if start_ts > 0 else 'unbekannt' }}
+            - Flamme-Ende {{ flame_ts | timestamp_custom('%d.%m. %H:%M') if flame_ts > 0 else 'unbekannt' }}
             - Ø {{ states('sensor.kachelofen_mittlere_heizleistung') }} kW
-            - Dauer {{ states('sensor.kachelofen_abbranddauer_letzter_abbrand_h') | round(1) }} h
+            - Dauer {{ states('sensor.kachelofen_abbranddauer_letzter_abbrand_h') | round(1) }} h (Flamme)
+            - Ofen aus {{ states('input_datetime.kachelofen_letzter_abbrand_ende') }}
             - Max {{ states('sensor.kachelofen_zahler_letzte_maximaltemperatur') | round(1) }} °C
 
       - action: smtp.send_message
@@ -54,9 +59,14 @@ automation:
             {% set menge = states('input_number.kamin_holzmenge') | float(0) %}
             {% set art = states('input_select.kamin_holzart') | default('Buche', true) %}
             {% set hw = {'Buche': 4.0, 'Eiche': 4.0, 'Esche': 4.0, 'Birke': 4.1, 'Fichte': 4.3, 'Kiefer': 4.3}.get(art, 4.0) %}
+            {% set start_ts = state_attr('input_datetime.kachelofen_abbrand_start_zeit', 'timestamp') | float(0) %}
+            {% set flame_ts = states('sensor.kachelofen_ofentemp_flammenende') | float(0) %}
             {{ (menge * hw) | round(1) }} kWh ({{ menge }} kg {{ art }})
+            - Start {{ start_ts | timestamp_custom('%d.%m. %H:%M') if start_ts > 0 else 'unbekannt' }}
+            - Flamme-Ende {{ flame_ts | timestamp_custom('%d.%m. %H:%M') if flame_ts > 0 else 'unbekannt' }}
             - Ø {{ states('sensor.kachelofen_mittlere_heizleistung') }} kW
-            - Dauer {{ states('sensor.kachelofen_abbranddauer_letzter_abbrand_h') | round(1) }} h
+            - Dauer {{ states('sensor.kachelofen_abbranddauer_letzter_abbrand_h') | round(1) }} h (Flamme)
+            - Ofen aus {{ states('input_datetime.kachelofen_letzter_abbrand_ende') }}
             - Max {{ states('sensor.kachelofen_zahler_letzte_maximaltemperatur') | round(1) }} °C
 
       # Holzmenge zurücksetzen
