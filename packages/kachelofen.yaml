@@ -743,7 +743,7 @@ template:
           {% if states('binary_sensor.kachelofen_zahler_ofen_brennt') == 'on' and t > (this.attributes.peak | float(0)) %}
             {{ now().timestamp() | round(0) }}
           {% else %}
-            {{ this.state | default(0) }}
+            {{ this.state | float(0) }}
           {% endif %}
         attributes:
           peak: >-
