@@ -231,13 +231,19 @@ template:
         icon: mdi:timer
         state: >-
           {% set start = state_attr('input_datetime.kachelofen_abbrand_start_zeit', 'timestamp') | float(0) %}
-          {% if start > 0 and trigger.to_state is defined %}
+          {% set flame_ende = states('sensor.kachelofen_ofentemp_flammenende') | float(0) %}
+          {% if start > 0 and flame_ende > start %}
+            {{ ((flame_ende - start) / 3600) | round(2) }}
+          {% elif start > 0 and trigger.to_state is defined %}
             {{ ((trigger.to_state.last_changed.timestamp() - start) / 3600) | round(2) }}
           {% else %}
             {{ (states('sensor.kachelofen_zahler_letzte_abbranddauer') | float(0) / 60) | round(2) }}
           {% endif %}
         attributes:
-          quelle: "HA-Zeitstempel (mitternachtsfest, in Stunden), Fallback ESP-Zaehler (min/60)"
+          quelle: "Start bis Ofentemperatur-Peak (Flammenende-Naeherung); Fallback: Ofen-aus-Zeitpunkt; Fallback ESP-Zaehler (min/60)"
+          start_zeit: "{{ states('input_datetime.kachelofen_abbrand_start_zeit') }}"
+          flammenende: "{{ states('sensor.kachelofen_ofentemp_flammenende') | float(0) | timestamp_custom('%d.%m. %H:%M') }}
+"
 
   # =====================================================================
   # 0b. WIRKUNGSGRAD-TREND: Korrelation Dauer <-> Maximaltemperatur (7d)
@@ -740,3 +746,33 @@ utility_meter:
     source: sensor.kachelofen_warmemenge_kumulativ
     cycle: yearly
 
+  # =====================================================================
+  # 11. FLAMMENENDE-TRACKER: Zeitstempel der hoechsten Ofentemperatur
+  #     Der Schamott-Speicher bleibt nach dem Feuer stundenlang >40 Grad,
+  #     daher ist "Ofen aus" (40-Grad-Schwelle) NICHT das Flammenende.
+  #     Naehrung: Das Flammenende liegt am Temperatur-Peak des Abbrands.
+  # =====================================================================
+  - trigger:
+      - platform: state
+        entity_id: sensor.kachelofen_zahler_kachelofen_temperatur
+    sensor:
+      - name: "Kachelofen Ofentemp Flammenende"
+        unique_id: kachelofen_ofentemp_flammenende
+        state_class: measurement
+        icon: mdi:fire-clock
+        state: >-
+          {% set t = states('sensor.kachelofen_zahler_kachelofen_temperatur') | float(0) %}
+          {% if states('binary_sensor.kachelofen_zahler_ofen_brennt') == 'on' and t > (this.attributes.peak | float(0)) %}
+            {{ now().timestamp() | round(0) }}
+          {% else %}
+            {{ this.state | default(0) }}
+          {% endif %}
+        attributes:
+          peak: >-
+            {% set t = states('sensor.kachelofen_zahler_kachelofen_temperatur') | float(0) %}
+            {% if states('binary_sensor.kachelofen_zahler_ofen_brennt') == 'on' %}
+              {{ [t, this.attributes.peak | float(0)] | max }}
+            {% else %}
+              {{ this.attributes.peak | default(0) | float(0) }}
+            {% endif %}
+          bedeutung: "Epoch-Zeitstempel des Ofentemperatur-Peaks = Flammenende-Naeherung; peak = Hoechstwert des Abbrands in Grad"
