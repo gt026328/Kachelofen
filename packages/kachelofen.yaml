@@ -725,28 +725,6 @@ template:
           kwh: "{{ states('sensor.kachelofen_warmemenge_kumulativ') | float(0) | round(2) }} kWh"
 
 # =====================================================================
-# UTILITY METER (nur für Monats-/Jahreszähler)
-# =====================================================================
-utility_meter:
-  kachelofen_energie_heute:
-    name: "Kachelofen Energie heute"
-    unique_id: kachelofen_energie_heute
-    source: sensor.kachelofen_warmemenge_kumulativ
-    cycle: daily
-
-  kachelofen_energie_monat:
-    name: "Kachelofen Energie diesen Monat"
-    unique_id: kachelofen_energie_monat
-    source: sensor.kachelofen_warmemenge_kumulativ
-    cycle: monthly
-
-  kachelofen_energie_dieses_jahr:
-    name: "Kachelofen Energie dieses Jahr"
-    unique_id: kachelofen_energie_dieses_jahr
-    source: sensor.kachelofen_warmemenge_kumulativ
-    cycle: yearly
-
-  # =====================================================================
   # 11. FLAMMENENDE-TRACKER: Zeitstempel der hoechsten Ofentemperatur
   #     Der Schamott-Speicher bleibt nach dem Feuer stundenlang >40 Grad,
   #     daher ist "Ofen aus" (40-Grad-Schwelle) NICHT das Flammenende.
@@ -776,3 +754,25 @@ utility_meter:
               {{ this.attributes.peak | default(0) | float(0) }}
             {% endif %}
           bedeutung: "Epoch-Zeitstempel des Ofentemperatur-Peaks = Flammenende-Naeherung; peak = Hoechstwert des Abbrands in Grad"
+
+# =====================================================================
+# UTILITY METER (nur für Monats-/Jahreszähler)
+# =====================================================================
+utility_meter:
+  kachelofen_energie_heute:
+    name: "Kachelofen Energie heute"
+    unique_id: kachelofen_energie_heute
+    source: sensor.kachelofen_warmemenge_kumulativ
+    cycle: daily
+
+  kachelofen_energie_monat:
+    name: "Kachelofen Energie diesen Monat"
+    unique_id: kachelofen_energie_monat
+    source: sensor.kachelofen_warmemenge_kumulativ
+    cycle: monthly
+
+  kachelofen_energie_dieses_jahr:
+    name: "Kachelofen Energie dieses Jahr"
+    unique_id: kachelofen_energie_dieses_jahr
+    source: sensor.kachelofen_warmemenge_kumulativ
+    cycle: yearly
