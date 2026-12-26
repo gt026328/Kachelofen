@@ -751,7 +751,7 @@ template:
             {% if states('binary_sensor.kachelofen_zahler_ofen_brennt') == 'on' %}
               {{ [t, this.attributes.peak | float(0)] | max }}
             {% else %}
-              {{ this.attributes.peak | default(0) | float(0) }}
+              0
             {% endif %}
           bedeutung: "Epoch-Zeitstempel des Ofentemperatur-Peaks = Flammenende-Naeherung; peak = Hoechstwert des Abbrands in Grad"
 
