@@ -20,7 +20,7 @@ automation:
     id: kachelofen_abbrand_ende
     triggers:
       - trigger: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "on"
         to: "off"
         for: "00:30:00"
@@ -82,7 +82,7 @@ automation:
   - alias: "Letzter Abbrandende speichern"
     trigger:
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "on"
         to: "off"
         for: "00:30:00"
@@ -98,7 +98,7 @@ automation:
   - alias: "Abbrand-Start-Zeit speichern"
     trigger:
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "off"
         to: "on"
     conditions:
@@ -133,7 +133,7 @@ automation:
   - alias: "Maximal-Temperatur und Holzmenge speichern"
     trigger:
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "on"
         to: "off"
         for: "00:30:00"
