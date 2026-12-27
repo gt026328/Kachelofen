@@ -205,11 +205,30 @@ template:
           status: "Warte auf Abhängigkeiten..."
     # 👆 Dieser Sensor wird ZUERST geladen und blockiert keine anderen Sensoren
   # =====================================================================
+  # 0. STABILISIERTER OFEN-BRENNT-SENSOR
+  #    Das ESP-Board verliert nachts gelegentlich die Verbindung; jeder
+  #    Wechsel auf 'unavailable' bricht laufende 'for:'-Timer der
+  #    Abbrand-Trigger ab (Mail vom 26.12. ging dadurch verloren).
+  #    Dieser Sensor haelt den letzten bekannten Zustand, solange das
+  #    ESP nicht erreichbar ist. ALLE Abbrand-Trigger haengen daran.
+  # =====================================================================
+  - binary_sensor:
+      - name: "Ofen brennt stabilisiert"
+        unique_id: ofen_brennt_stabilisiert
+        state: >-
+          {% set s = states('binary_sensor.kachelofen_zahler_ofen_brennt') %}
+          {% if s in ['on', 'off'] %}
+            {{ s }}
+          {% else %}
+            {{ this.state | default('off') }}
+          {% endif %}
+
+  # =====================================================================
   # 1. BEIM ABBRANDENDE: WERTE EINFRIEREN
   # =====================================================================
   - trigger:
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "on"
         to: "off"
         for: "00:30:00"
@@ -274,7 +293,7 @@ template:
   # =====================================================================
   - trigger:
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "on"
         to: "off"
         for: "00:30:00"
@@ -340,7 +359,7 @@ template:
       - platform: time
         at: "17:55:00"
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "off"
         to: "on"
     sensor:
@@ -421,7 +440,7 @@ template:
   # =====================================================================
   - trigger:
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
         from: "off"
         to: "on"
     sensor:
@@ -478,7 +497,7 @@ template:
   # =====================================================================
   - trigger:
       - platform: state
-        entity_id: binary_sensor.kachelofen_zahler_ofen_brennt
+        entity_id: binary_sensor.ofen_brennt_stabilisiert
       - platform: time_pattern
         minutes: "/15"
     sensor:
